@@ -1,7 +1,7 @@
 <page-title
     [title]="!!isInDetailsMode() ? 'Stanza' : ( !!isInEditMode() ? 'Modifica Stanza' : 'Nuova Stanza' )"
     [hasPlusButton]="false"
-    [hasMenuButton]="(!!isInDetailsMode() || !!isInEditMode())"
+    [hasMenuButton]="(!!isInDetailsMode() || !!isInEditMode()) && !roomDataLoading()"
     [menu]="roomMenu.template"
 ></page-title>
 <page-menu
@@ -136,6 +136,18 @@
                 </div>
             }
             @else {
+                <!-- i dispositivi spuntati, che toggleSelctedDevice toglie da availableDevices -->
+                @for (device of room.devices; track device.id) {
+                    <device-block-component
+                        [device]="device"
+                        [noDetails]="false"
+                        [noNavigateToDetails]="true"
+                        [noDeviceStatus]="true"
+                        [isCheckable]="true"
+                        [checked]="true"
+                        (deviceToggle)="toggleSelctedDevice(device, $event)"
+                    ></device-block-component>
+                }
                 @for (device of availableDevices; track device.id) {
                     <device-block-component
                         [device]="device"

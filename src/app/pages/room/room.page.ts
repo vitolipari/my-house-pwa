@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Component, computed, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild} from '@angular/core';
+import {ChangeDetectorRef, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild} from '@angular/core';
 import {PageTitleComponent} from '../../components/page-title.component/page-title.component';
 import {ActivatedRoute, Router} from '@angular/router';
 import {DeviceSmallType, DeviceType, isSensorDevice, VOID_ZONE, ZoneType} from '../devices/devices.models';
@@ -54,7 +54,7 @@ export class RoomPage implements OnInit, OnDestroy {
     private readonly fb = inject(FormBuilder);
 
 
-    room = VOID_ZONE;
+    room: ZoneType = {...VOID_ZONE};    // copia: ngModel e WebSocket non devono modificare la costante condivisa
     readonly errors = signal<{name:string; picture: string, devices: number[];} | null>({name: 'Nuova Stanza', picture: '', devices: []});
 
     readonly isInDetailsMode = signal<boolean>(false);
@@ -74,10 +74,11 @@ export class RoomPage implements OnInit, OnDestroy {
     readonly devicesError = signal<string | null>(null);
     isDeviceWaiting = signal<boolean>(false);
 
-    protected readonly isReadyToSet = computed(() => (
+    // funzione e non computed: room non è un signal, il computed non si ricalcolerebbe mai
+    protected readonly isReadyToSet = () => (
         this.room.name.trim().length > 0
         // && this.data().availableDevices.length > 0
-    ));
+    );
     protected readonly isSavingInWait = signal<boolean>(false);
 
     readonly routeInfo = this.route.snapshot.data; // oggetto data della rotta = accessControl.permission
@@ -111,6 +112,8 @@ export class RoomPage implements OnInit, OnDestroy {
                     console.log('dati della room assenti, parte la chiamata');
 
                     this.roomDataLoading.set(true);
+                    // subito in dettaglio: durante la lettura si vede «Caricamento dati», non la pagina di una stanza nuova
+                    this.isInDetailsMode.update(() => true);
 
                     firstValueFrom(this.roomsApi.searchRooms({id: this.pathVariables['id']}))
                         .then((rooms: ZoneType[]) => {
@@ -123,22 +126,25 @@ export class RoomPage implements OnInit, OnDestroy {
                                 ...this.room,
                                 ...dataRoom,
                                 picture: rooms.reduce(getLastElementOr, {picture: ''}).picture,
-                                name: rooms.reduce(getLastElementOr, {name: 'Nessuna Stanza'}).name
+                                name: rooms.reduce(getLastElementOr, {name: 'Nessuna Stanza'}).name,
+                                // senza dispositivi il Core manda device_list null
+                                device_list: dataRoom?.device_list || '',
+                                // li cerca loadOwnedDevices; con una lista vuota, messa prima dalla WebSocket, il suo every li salterebbe
+                                devices: undefined
                             };
-                            this.room.devices = this.room.devices || [];
 
                             this.roomForm.controls.roomName.setValue(this.room.name);
-                            this.roomDataLoading.set(false);
-
-                            this.isInDetailsMode.update(() => true);
 
                             // alla fine del caricamento caricare i device
-                            // this.loadOwnDevices();  // TODO
-
+                            return this.loadOwnedDevices();
+                        })
+                        .then(() => {
+                            this.roomDataLoading.set(false);
                         })
                         .catch((error: unknown) => {
-                            console.log('errore in RoomPage: lettura della stanza da URL');
+                            console.log('errore in RoomPage: lettura della stanza o dei suoi dispositivi da URL');
                             console.log(error);
+                            this.roomDataLoading.set(false);
                         });
                 }
                 else {
@@ -156,6 +162,9 @@ export class RoomPage implements OnInit, OnDestroy {
 
                 this.inWaiting.set(true);
                 this.roomDataLoading.set(true);
+                // arrivato da navigazione interna es.: arrivato dalla pagina rooms
+                // subito in dettaglio: durante la lettura si vede «Caricamento dati», non la pagina di una stanza nuova
+                this.isInDetailsMode.update(() => true);
                 this.room = {
                     ...this.room,
                     ...(this.navigationData!['details'] as ZoneType),
@@ -167,8 +176,6 @@ export class RoomPage implements OnInit, OnDestroy {
 
                         this.roomDataLoading.set(false);
                         this.inWaiting.set(false);
-                        // arrivato da navigazione interna es.: arrivato dalla pagina rooms
-                        this.isInDetailsMode.update(() => true);
                         console.log(devices);
                         console.log(this.availableDevices);
                         console.log(this.room);
@@ -177,6 +184,10 @@ export class RoomPage implements OnInit, OnDestroy {
                     .catch((error: unknown) => {
                         console.log('errore in RoomPage: dispositivi della stanza arrivata dalla navigazione');
                         console.log(error);
+                        // i dispositivi della pagina delle stanze hanno solo l'id: il dettaglio non li può mostrare
+                        this.room = {...this.room, devices: []};
+                        this.roomDataLoading.set(false);
+                        this.inWaiting.set(false);
                     });
 
 
@@ -378,8 +389,9 @@ export class RoomPage implements OnInit, OnDestroy {
 
             })
             .catch((error: unknown) => {
-                console.log('errore in editRoom');
+                console.log('errore in editRoom della pagina della stanza: salvataggio');
                 console.log(error);
+                this.inWaiting.update(() => false);
 
                 const candidate = error as {error?: {error?: string}; message?: string};
                 this.devicesError.set(
@@ -467,6 +479,8 @@ export class RoomPage implements OnInit, OnDestroy {
     addNewRoom() {
         console.log(`name: ${ this.room.name }`);
         console.log(this.room);
+        // un secondo tocco su «conferma» non crea una seconda stanza
+        this.isSavingInWait.set(true);
 
         return firstValueFrom(this.roomsApi.newRoom(this.room))
             .then((newId: number) => {
@@ -483,8 +497,9 @@ export class RoomPage implements OnInit, OnDestroy {
                 );
             })
             .catch((error: unknown) => {
-                console.log('errore in addNewRoom');
+                console.log('errore in addNewRoom della pagina della stanza: creazione');
                 console.log(error);
+                this.isSavingInWait.set(false);
             });
 
     }
