@@ -7,7 +7,8 @@ import { RouterLink } from '@angular/router';
   selector: 'app-admin',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  template: './admin.html'
+  templateUrl: './admin.page.html',
+  styleUrl: './admin.page.css'
 })
 export class AdminPage {
 
