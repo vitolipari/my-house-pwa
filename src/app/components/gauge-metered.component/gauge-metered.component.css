@@ -6,37 +6,42 @@
     --lancetta-height: 1rem;
 }
 
+/*
+ * dimensione dalla sola larghezza: --gauge-width sull'elemento gauge-metered nel CSS del padre, anche 100% con il gauge da solo nel suo div;
+ * l'altezza (metà) viene dal padding-bottom, che si calcola sulla larghezza. La lancetta in verticale sporge di 1.65rem sopra.
+ */
 :host {
     /*border: solid 1px var(--color-ambient-1);*/
     width: var(--gauge-width);
-    height: calc( var(--gauge-width) / 2 );
+    height: 0;
+    padding-bottom: calc( var(--gauge-width) / 2 );
     margin: 1rem auto;
-    display: grid;
-    grid-template-columns: 100% 100%;
-    grid-template-rows: 100% 100%;
-    column-gap: 0rem;
-    row-gap: 0rem;
+    display: block;
+    position: relative;
 }
 
 .gauge-circle {
     /*background: #0f03;*/
-    grid-area: 1 / 1;
-    width: var(--gauge-width);
-    height: calc( var(--gauge-width) / 2 );
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
 }
 
 .gauge {
     /*background: #f003;*/
-    grid-area: 1 / 1;
-    width: var(--gauge-width);
-    height: calc( var(--gauge-width) / 2 );
-    position: relative;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
 }
 
 .lancetta {
     background: var(--color-ambient-2);
     border-radius: 100rem;
-    width: calc((var(--gauge-width) / 2) + 1rem);
+    width: calc(50% + 1rem);
     height: calc(var(--lancetta-height) + 0.4rem);
     text-align: right;
     transform-origin: calc(var(--lancetta-height) / 2) calc(100% - calc(var(--lancetta-height) / 2));
