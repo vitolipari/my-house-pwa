@@ -25,6 +25,7 @@
     --light-color: #fff;  /* todo */
     --dark-color: #000;  /* todo */
     --theme-color: #fff;  /* todo */
+    --inverse-theme-color: #000;
 
     --theme-color-for-gradient-0: rgba(255, 255, 255, 0);
     --theme-color-for-gradient-50: rgba(255, 255, 255, 0.2);

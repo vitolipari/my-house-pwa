@@ -9,6 +9,20 @@ import {urlDecode} from '../../utils/string-utils';
 import {LongPressDirective} from '../../directives/long-press.directive';
 import {Checkbox, CheckboxChangeEvent} from 'primeng/checkbox';
 import {Button} from 'primeng/button';
+import {GaugeMeteredComponent} from '../../components/gauge-metered.component/gauge-metered.component';
+
+
+
+export type RoomInfoGaugeType = {
+    roomID: number;     // i valori di ogni stanza restano separati
+    channel: string;
+    list: number[];
+    average: number;
+    minimo: number;
+    massimo: number;
+    unit: string;
+    angolo: number;
+};
 
 
 @Component({
@@ -17,7 +31,8 @@ import {Button} from 'primeng/button';
         PageTitleComponent,
         LongPressDirective,
         Checkbox,
-        Button
+        Button,
+        GaugeMeteredComponent
     ],
   templateUrl: './rooms.page.html',
   styleUrl: './rooms.page.css',
@@ -35,6 +50,8 @@ export class RoomsPage implements OnInit {
     readonly roomsError = signal<string | null>(null);
     readonly rooms = signal<ZoneType[]>([]);
     readonly isInSelection = signal<boolean>(false);
+    readonly info = signal<RoomInfoGaugeType[]>([]);
+    readonly isInfoInWait = signal<boolean>(true);
 
     // services
     private readonly roomsApi = inject(RoomsApiService);
@@ -88,16 +105,105 @@ export class RoomsPage implements OnInit {
                                 ...room
                             };
                         })
+                        .map((room: ZoneType) => {
+
+                            let roomID: number = parseInt(''+ room.id);
+
+                            // caricamento di tutti i canali dei dispositivi
+                            firstValueFrom(this.roomsApi.loadChannels( roomID ))
+                                .then((channelStatus: {id: number; name: string; channel: string[]; status: Array<number | string | boolean | null>; unit: Array<string> | null;}[]) => {
+                                    channelStatus
+                                        .map((deviceChannelsAndStatuses: {id: number; name: string; channel: string[]; status: Array<number | string | boolean | null>; unit: Array<string> | null;}) => {
+                                            deviceChannelsAndStatuses.channel
+                                                // tutti i canali del dispositivo corrente
+                                                .forEach((channel: string) => {
+
+                                                    let index: number = deviceChannelsAndStatuses.channel.indexOf( channel );
+                                                    let value: number = parseFloat(''+ (deviceChannelsAndStatuses.status || [])[index]);
+                                                    // un canale senza valore numerico (null, acceso/spento, testo) non entra nella media
+                                                    if( isNaN(value) ) {
+                                                        return;
+                                                    }
+
+                                                    let targetInfo = this.info().find((channelInfo: RoomInfoGaugeType) => (channelInfo.roomID === roomID) && (channelInfo.channel === channel));
+                                                    if( !!targetInfo ) {
+                                                        targetInfo.list.push( value );
+                                                    }
+                                                    else {
+                                                        this.info().push({
+                                                            roomID: roomID,
+                                                            channel: channel,
+                                                            list: [ value ],
+                                                            average: 0,
+                                                            minimo: 0,
+                                                            massimo: 0,
+                                                            angolo: 0,
+                                                            unit:
+                                                                ((!!deviceChannelsAndStatuses.unit) && (!!Array.isArray(deviceChannelsAndStatuses.unit)))
+                                                                    ? deviceChannelsAndStatuses.unit[index]
+                                                                    : ''
+                                                            ,
+                                                        });
+                                                    }
+                                                })
+                                            ;
+
+
+                                        })
+                                    ;
+
+                                    this.info()
+                                        .forEach((i: RoomInfoGaugeType) => {
+                                            i.average = i.list.reduce((average: number, value: number) => average + value, 0) / i.list.length
+                                            i.average = Math.floor(i.average * 100) / 100;
+                                            i.minimo = Math.min(...i.list);
+                                            i.massimo = Math.max(...i.list);
+                                            i.angolo = (
+                                                    Math.floor(
+                                                        (
+                                                            (i.average - i.minimo)
+                                                            *
+                                                            (-180 / (i.massimo - i.minimo || 1))
+                                                        ) * 100
+                                                    ) / 100
+                                            ) -90;
+                                        })
+                                    ;
+
+                                    console.log('info da controllare');
+                                    console.log(this.info());
+
+
+                                    // array nuovo: il signal avvisa la pagina anche per le stanze che rispondono dopo la prima
+                                    this.info.set([...this.info()]);
+                                    this.isInfoInWait.set(false);
+
+
+                                })
+                                .catch((e: any) => {
+                                    console.log(`errore in loadAllRooms: canali della stanza ${ roomID }`);
+                                    console.log(e);
+                                    this.isInfoInWait.set(false);
+                                })
+                            ;
+
+                            // console.log(normalizedRooms);
+                            // this.rooms.set(normalizedRooms);
+
+                            return room;
+                        })
                 ;
+
                 console.log('rooms arrivate');
-                console.log(rooms);
                 console.log(normalizedRooms);
                 this.rooms.set(normalizedRooms);
                 this.roomsLoading.set(false);
 
+
+
             })
             .catch((error: unknown) => {
-                console.log('errore in loadRooms');
+                console.log('errore in loadAllRooms: lettura delle stanze');
                 console.log(error);
 
 
@@ -132,6 +238,7 @@ export class RoomsPage implements OnInit {
     }
 
     protected deleteMultiRoom() {
+        this.inWaiting.set(true);
         firstValueFrom(this.roomsApi.deleteRooms(this.selectedRooms))
             .then((rooms: ZoneType) => {
 
@@ -153,12 +260,26 @@ export class RoomsPage implements OnInit {
 
 
                 this.roomsLoading.set(false);
+                this.inWaiting.set(false);
             });
     }
 
     // Il click sulla checkbox non deve arrivare a room-block (apertura della stanza).
     // Niente preventDefault: sulla checkbox annullerebbe il cambio di stato.
+
     protected stopPropagation(event: MouseEvent) {
         event.stopPropagation();
     }
+
+    isBlockInfoToShow = (roomID: number | string) => (
+        !!(
+            this.info()
+                .filter((i) => i.roomID === parseInt(''+ roomID))
+                .filter((i) => ['temperature', 'humidity'].includes(i.channel))
+                .map((i) => i.average)
+                .some((average) => !!average)
+        )
+    );
+
 }
+

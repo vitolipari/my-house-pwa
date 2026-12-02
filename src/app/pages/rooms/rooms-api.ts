@@ -65,5 +65,10 @@ export class RoomsApiService {
         return this.http.delete<ZoneType>(url);
     }
 
+    loadChannels( roomID: number ): Observable<{id: number; name: string; channel: string[]; status: Array<number | string | boolean | null>; unit: Array<string> | null;}[]> {
+        let url = `${this.baseUrl}/room/${ roomID }/channels`;
+        return this.http.get<{id: number; name: string; channel: string[]; status: Array<number | string | boolean | null>; unit: Array<string> | null;}[]>(url);
+    }
+
 
 }

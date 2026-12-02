@@ -38,15 +38,14 @@
         style=""
         [style.transform]="'rotate(' + angolo + 'deg)'"
     >
-        <div
-            class="valore-lancetta"
-            style=""
-            [style.transform]=" (angolo < -90) ? 'rotate(180deg)' : '' "
-        >
-            {{ value }}
-        </div>
-        <!--
-        >{{ angolo[chart.channelKey] }}</div>
-        -->
+        @if(!!valoreInLancetta) {
+            <div
+                class="valore-lancetta"
+                style=""
+                [style.transform]=" (angolo < -90) ? 'rotate(180deg)' : '' "
+            >
+                {{ value }}
+            </div>
+        }
     </div>
 </div>

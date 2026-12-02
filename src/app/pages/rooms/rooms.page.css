@@ -90,3 +90,85 @@ and (max-width: 1023.98px)
     text-shadow: var(--color-ambient-1) 0px 0px 10px;
     z-index: 10;
 }
+
+
+.top-info-container {
+    position: absolute;
+    top: 0rem;
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    padding: 1rem;
+    justify-content: space-between;
+}
+
+
+.top-info-container > DIV {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.top-info-container > DIV > * {
+    margin-bottom: 0.5rem;
+}
+
+/* il gauge della potenza largo quanto il suo div (senza, resta a 20rem); il margine superiore lascia spazio alla lancetta */
+.top-info-container gauge-metered {
+    --gauge-width: calc(100% + 1.5rem);
+    --lancetta-height: 0.1rem;
+    margin-top: -0.2rem;
+    background: var(--small-opacity-theme-color);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    backdrop-filter: blur(2px);
+    height: 3.2rem;
+}
+
+
+::ng-deep .lancetta {
+    height: calc(var(--lancetta-height) + 0rem) !important;
+    width: calc(50% + 0rem) !important;
+}
+
+
+.group-state {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    /*flex-wrap: wrap-reverse;*/
+    flex-wrap: wrap;
+    /*flex: 1;*/
+    height: 100%;
+    margin-left: 0.5rem;
+    /*margin-right: 0.75rem;*/
+    margin-top: -0.5rem;
+
+    background: var(--small-opacity-theme-color);
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    backdrop-filter: blur(5px);
+}
+
+.group-state > DIV {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    /*align-items: flex-end;*/
+    align-items: center;
+}
+
+.group-state > DIV > SGV,
+.group-state > DIV > svg
+{
+    height: 1.5rem;
+    width: 2rem;
+}
+
+.group-state > DIV > DIV {
+    font-family: var(--page-font);
+    font-size: var(--main-font-size);
+    color: var(--color-text-1);
+    text-shadow: var(--theme-color) 0px 0px 5px;
+    /*text-shadow: var(--inverse-theme-color) 0px 0px 5px;*/
+}

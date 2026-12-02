@@ -14,6 +14,7 @@ export class GaugeMeteredComponent implements OnChanges {
     @Input() average: number = (this.maximum - this.minimum) / 2;
     @Input() angolo: number = 0;
     @Input() value: number | string = '';
+    @Input() valoreInLancetta: boolean = true;
     @Input() hasColorMagnitude: boolean = false;
     @Input() colori: string[] = ['#00cc66', '#ffff00', '#ff0000'];
 
