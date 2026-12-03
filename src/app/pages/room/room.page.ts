@@ -20,6 +20,8 @@ import {Drawer} from 'primeng/drawer';
 import {DeviceBlockComponent} from '../../components/device-block/device-block.component/device-block.component';
 import {PageMenu} from '../../components/page-menu/page-menu';
 import {DeleteConfirmComponent} from '../../components/delete-confirm-component/delete-confirm-component';
+import {GaugeMeteredComponent} from '../../components/gauge-metered.component/gauge-metered.component';
+import {RoomInfoGaugeType} from '../rooms/rooms.page';
 
 @Component({
   selector: 'app-room.page',
@@ -33,7 +35,8 @@ import {DeleteConfirmComponent} from '../../components/delete-confirm-component/
         Drawer,
         DeviceBlockComponent,
         PageMenu,
-        DeleteConfirmComponent
+        DeleteConfirmComponent,
+        GaugeMeteredComponent
     ],
   templateUrl: './room.page.html',
   styleUrl: './room.page.css',
@@ -80,6 +83,14 @@ export class RoomPage implements OnInit, OnDestroy {
         // && this.data().availableDevices.length > 0
     );
     protected readonly isSavingInWait = signal<boolean>(false);
+
+
+
+    readonly info = signal<RoomInfoGaugeType[]>([]);
+    readonly isInfoInWait = signal<boolean>(true);
+
+
+
 
     readonly routeInfo = this.route.snapshot.data; // oggetto data della rotta = accessControl.permission
     readonly pathVariables = this.route.snapshot.params; // oggetto con i pathVariables
@@ -139,13 +150,106 @@ export class RoomPage implements OnInit, OnDestroy {
                             return this.loadOwnedDevices();
                         })
                         .then(() => {
+
+                            // caricamento di tutti i canali dei dispositivi
+                            firstValueFrom(this.roomsApi.loadChannels( parseInt(''+ this.room.id) ))
+                                .then((channelStatus: {id: number; name: string; channel: string[]; status: Array<number | string | boolean | null>; unit: Array<string> | null;}[]) => {
+                                    channelStatus
+                                        .map((deviceChannelsAndStatuses: {id: number; name: string; channel: string[]; status: Array<number | string | boolean | null>; unit: Array<string> | null;}) => {
+                                            deviceChannelsAndStatuses.channel
+                                                // tutti i canali del dispositivo corrente
+                                                .forEach((channel: string) => {
+
+                                                    let index: number = deviceChannelsAndStatuses.channel.indexOf( channel );
+                                                    let value: number = parseFloat(''+ (deviceChannelsAndStatuses.status || [])[index]);
+                                                    // un canale senza valore numerico (null, acceso/spento, testo) non entra nella media
+                                                    if( isNaN(value) ) {
+                                                        return;
+                                                    }
+
+                                                    let targetInfo = this.info().find((channelInfo: RoomInfoGaugeType) => (channelInfo.roomID === this.room.id) && (channelInfo.channel === channel));
+                                                    if( !!targetInfo ) {
+                                                        targetInfo.list.push( value );
+                                                    }
+                                                    else {
+                                                        this.info().push({
+                                                            roomID: parseInt(''+ this.room.id),
+                                                            channel: channel,
+                                                            list: [ value ],
+                                                            average: 0,
+                                                            minimo: 0,
+                                                            massimo: 0,
+                                                            angolo: 0,
+                                                            unit:
+                                                                ((!!deviceChannelsAndStatuses.unit) && (!!Array.isArray(deviceChannelsAndStatuses.unit)))
+                                                                    ? deviceChannelsAndStatuses.unit[index]
+                                                                    : ''
+                                                            ,
+                                                        });
+                                                    }
+
+
+                                                })
+                                            ;
+
+
+                                        })
+                                    ;
+
+                                    this.info()
+                                        .forEach((i: RoomInfoGaugeType) => {
+                                            i.average = i.list.reduce((average: number, value: number) => average + value, 0) / i.list.length
+                                            i.average = Math.floor(i.average * 100) / 100;
+                                            i.minimo = Math.min(...i.list);
+                                            i.massimo = Math.max(...i.list);
+                                            i.angolo = (
+                                                Math.floor(
+                                                    (
+                                                        (i.average - i.minimo)
+                                                        *
+                                                        (-180 / (i.massimo - i.minimo || 1))
+                                                    ) * 100
+                                                ) / 100
+                                            ) -90;
+                                        })
+                                    ;
+
+                                    console.log('info da controllare');
+                                    console.log(this.info());
+
+
+                                    this.info.set([...this.info()]);
+
+                                    // array nuovo: il signal avvisa la pagina anche per le stanze che rispondono dopo la prima
+                                    this.isInfoInWait.set(false);
+
+
+                                })
+                                .catch((e: any) => {
+                                    console.log(`errore in loadAllRooms: canali della stanza ${ parseInt(''+ this.room.id) }`);
+                                    console.log(e);
+                                    this.isInfoInWait.set(false);
+                                })
+                            ;
+
+
+
+                        })
+                        .then(() => {
                             this.roomDataLoading.set(false);
                         })
                         .catch((error: unknown) => {
                             console.log('errore in RoomPage: lettura della stanza o dei suoi dispositivi da URL');
                             console.log(error);
                             this.roomDataLoading.set(false);
-                        });
+                        })
+                    ;
+
+
+                    this.isInfoInWait.set(true);
+
+
+
                 }
                 else {
                     // new-room
@@ -188,7 +292,11 @@ export class RoomPage implements OnInit, OnDestroy {
                         this.room = {...this.room, devices: []};
                         this.roomDataLoading.set(false);
                         this.inWaiting.set(false);
-                    });
+                    })
+                ;
+
+                this.info.set( this.navigationData['info'] );
+                this.isInfoInWait.set(false);
 
 
             }

@@ -250,3 +250,30 @@
 }
 
 
+.group-state {
+    display: flex;
+    flex-direction: column;
+}
+
+.group-state > DIV {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    margin-top: 2rem;
+}
+
+
+.group-state > DIV > svg,
+.group-state > DIV > SVG
+{
+    width: 3rem;
+    height: 3rem;
+}
+
+.group-state > DIV > DIV
+{
+    font-family: var(--page-font);
+    font-size: var(--big-font-size);
+    color: var(--color-text-1);
+}

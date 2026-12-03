@@ -129,6 +129,23 @@ and (max-width: 1023.98px)
 ::ng-deep .lancetta {
     height: calc(var(--lancetta-height) + 0rem) !important;
     width: calc(50% + 0rem) !important;
+    background: var(--theme-color) !important;
+}
+
+::ng-deep #TemperatureFill > path,
+::ng-deep #TemperatureFill > PATH
+{
+    /*fill: var(--theme-color);*/
+    fill: var(--inverse-theme-color);
+}
+
+::ng-deep #temperature_01 > g > path,
+::ng-deep #temperature_01 > G > PATH
+{
+    /*stroke: var(--theme-color);*/
+    /*fill: var(--middle-opacity-theme-color);*/
+    stroke: var(--inverse-theme-color);
+    fill: var(--middle-opacity-inverse-theme-color);
 }
 
 
@@ -168,7 +185,8 @@ and (max-width: 1023.98px)
 .group-state > DIV > DIV {
     font-family: var(--page-font);
     font-size: var(--main-font-size);
-    color: var(--color-text-1);
+    /*color: var(--color-text-0);*/
+    color: var(--color-text-2);
     text-shadow: var(--theme-color) 0px 0px 5px;
     /*text-shadow: var(--inverse-theme-color) 0px 0px 5px;*/
 }

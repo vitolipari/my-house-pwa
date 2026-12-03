@@ -14,9 +14,9 @@
     --color-ambient-2: rgb(82, 82, 82);
     --color-ambient-3: rgb(250, 250, 250);
 
+    --color-text-0: rgb(230, 230, 230);
     --color-text-1: rgb(99, 99, 99);
     --color-text-2: rgb(64, 64, 64);
-    --color-text-0: rgb(120, 120, 120);
 
     --color-evident-1: #080;  /* todo */
     --color-evident-2: #0aff97;  /* todo */
@@ -37,7 +37,7 @@
 
     --different-blur-for-theme: 2px;  /* todo */
 
-    --big-opacity-theme-color: #000c;
+    --big-opacity-theme-color: #fffc;
     --middle-opacity-theme-color: #fff7;
     --small-opacity-theme-color: #fff1;
     --middle-opacity-inverse-theme-color: #0002;

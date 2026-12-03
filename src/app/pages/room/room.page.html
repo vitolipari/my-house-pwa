@@ -164,13 +164,83 @@
         @else {
             <!-- pagina di dettaglio -->
 
-            @if(!!roomDataLoading()) {
-            <div>
-                <svg class="svg-icon inside-button" style="position: static; top: 1rem; left: 1.5rem;">
-                    <use href="#orologio-1-1"></use>
-                </svg>
-                <div class="heartbeat-flash">Caricamento dati</div>
+
+
+            <div style="margin-top: 5rem;">
+                @for(info of info(); track info.roomID +'-'+ info.channel) {
+                    @if (info.roomID === room.id) {
+                        @switch (info.channel) {
+                            @case('power')
+                            {
+                                @if((info.massimo === 0) && (info.minimo === 0)) {
+
+                                }
+                                @else {
+                                    <gauge-metered
+                                        [minimum]="info.minimo"
+                                        [maximum]="info.massimo"
+                                        [average]="info.average"
+                                        [angolo]="info.angolo"
+                                        [value]="info.average +' '+ info.unit"
+                                        [hasColorMagnitude]="true"
+                                        [colori]="['#0f0', '#ff0', '#f00']"
+                                        [valoreInLancetta]="true"
+                                    ></gauge-metered>
+                                }
+                            }
+                        }
+                    }
+                }
             </div>
+
+            <div class="group-state">
+                <div>
+                    @if( !!isInfoInWait() ) {
+                        <i class="pi pi-spin pi-spinner" style="font-size: 2rem"></i>
+                    } @else {
+                        @for(info of info(); track info.roomID +'-'+ info.channel) {
+                            @if ((info.roomID === room.id) && (info.channel === 'temperature')) {
+                                <svg #temperatureIcon>
+                                    <use
+                                        [attr.href]="'#TemperatureFill'"
+                                    >
+                                    </use>
+                                </svg>
+                                <div>{{ info.average }} {{ info.unit }}</div>
+                            }
+                        }
+                    }
+                </div>
+                <div>
+                    @if( !!isInfoInWait() ) {
+                        <i class="pi pi-spin pi-spinner" style="font-size: 2rem"></i>
+                    }
+                    @else {
+                        @for(info of info(); track info.roomID +'-'+ info.channel) {
+                            @if ((info.roomID === room.id) && (info.channel === 'humidity')) {
+                                <svg #humidityIcon>
+                                    <use
+                                        [attr.href]="'#temperature_01'"
+                                    >
+                                    </use>
+                                </svg>
+                                <div>{{ info.average }} {{ info.unit }}</div>
+                            }
+                        }
+                    }
+                </div>
+            </div>
+
+
+
+
+            @if(!!roomDataLoading()) {
+                <div>
+                    <svg class="svg-icon inside-button" style="position: static; top: 1rem; left: 1.5rem;">
+                        <use href="#orologio-1-1"></use>
+                    </svg>
+                    <div class="heartbeat-flash">Caricamento dati</div>
+                </div>
             }
             @else {
                 <div style="margin-top: 2rem;">Dispositivi</div>

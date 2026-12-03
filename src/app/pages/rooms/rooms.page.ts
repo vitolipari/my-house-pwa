@@ -217,7 +217,8 @@ export class RoomsPage implements OnInit {
         this.router.navigate(['room-page', room.id], {
                 queryParams: {},
                 state: {
-                    details: room
+                    details: room,
+                    info: this.info()
                 }
             });
     }
