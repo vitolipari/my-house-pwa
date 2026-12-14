@@ -43,10 +43,6 @@ function canUserAccessPath(user: LoggedUser, targetUrl: string): boolean {
     paths: string[];
     predicate: (user: LoggedUser) => boolean;
   }> = [
-    {
-      paths: ['/admin', '/admin/users', '/admin/settings'],
-      predicate: (currentUser) => currentUser.roles?.includes('ADMIN') === true
-    },
     // {
     //   paths: ['/profile/complete'],
     //   predicate: (currentUser) => currentUser.profileCompleted !== true

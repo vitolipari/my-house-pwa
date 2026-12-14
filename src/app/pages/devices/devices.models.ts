@@ -751,8 +751,8 @@ Ventola Studio Shelly 1 mini gen3
             },
             "location": {
               "tz": "Europe/Rome",
-              "lat": 37.645021,
-              "lon": 12.611367
+              "lat": 0.0,
+              "lon": 0.0
             },
             "debug": {
               "level": 2,
@@ -790,7 +790,7 @@ Ventola Studio Shelly 1 mini gen3
               }
             },
             "sta": {
-              "ssid": "TIM-37999422",
+              "ssid": "rete-di-casa",
               "is_open": false,
               "enable": true,
               "ipv4mode": "dhcp",
@@ -846,8 +846,8 @@ Ventola Studio Shelly 1 mini gen3
           },
           "location": {
             "tz": "Europe/Rome",
-            "lat": 37.645021,
-            "lon": 12.611367
+            "lat": 0.0,
+            "lon": 0.0
           },
           "debug": {
             "level": 2,
@@ -889,7 +889,7 @@ Ventola Studio Shelly 1 mini gen3
             }
           },
           "sta": {
-            "ssid": "TIM-37999422",
+            "ssid": "rete-di-casa",
             "is_open": false,
             "enable": true,
             "ipv4mode": "dhcp",
@@ -1000,10 +1000,10 @@ Ventola Studio Shelly 1 mini gen3
           "wifi": {
             "sta_ip": "192.168.1.46",
             "status": "got ip",
-            "ssid": "TIM-37999422",
+            "ssid": "rete-di-casa",
             "channel": 9,
             "rssi": -64,
-            "bssid": "f4:fc:49:08:ef:cc",
+            "bssid": "00:00:00:00:00:00",
             "sta_ip6": [
               "fe80::e6b0:63ff:fef0:6e4c"
             ]
@@ -1060,10 +1060,10 @@ Ventola Studio Shelly 1 mini gen3
         "WiFi": {
           "sta_ip": "192.168.1.46",
           "status": "got ip",
-          "ssid": "TIM-37999422",
+          "ssid": "rete-di-casa",
           "channel": 9,
           "rssi": -64,
-          "bssid": "f4:fc:49:08:ef:cc",
+          "bssid": "00:00:00:00:00:00",
           "sta_ip6": [
             "fe80::e6b0:63ff:fef0:6e4c"
           ]
@@ -1238,8 +1238,8 @@ Ventola Studio Shelly 1 mini gen3
             },
             "location": {
               "tz": "Europe/Rome",
-              "lat": 38.1302,
-              "lon": 13.329
+              "lat": 0.0,
+              "lon": 0.0
             },
             "debug": {
               "level": 2,
@@ -1274,7 +1274,7 @@ Ventola Studio Shelly 1 mini gen3
               }
             },
             "sta": {
-              "ssid": "TIM-37999422",
+              "ssid": "rete-di-casa",
               "is_open": false,
               "enable": true,
               "ipv4mode": "dhcp",
@@ -1330,8 +1330,8 @@ Ventola Studio Shelly 1 mini gen3
           },
           "location": {
             "tz": "Europe/Rome",
-            "lat": 38.1302,
-            "lon": 13.329
+            "lat": 0.0,
+            "lon": 0.0
           },
           "debug": {
             "level": 2,
@@ -1370,7 +1370,7 @@ Ventola Studio Shelly 1 mini gen3
             }
           },
           "sta": {
-            "ssid": "TIM-37999422",
+            "ssid": "rete-di-casa",
             "is_open": false,
             "enable": true,
             "ipv4mode": "dhcp",
@@ -1517,7 +1517,7 @@ Ventola Studio Shelly 1 mini gen3
           "wifi": {
             "sta_ip": "192.168.1.14",
             "status": "got ip",
-            "ssid": "TIM-37999422",
+            "ssid": "rete-di-casa",
             "rssi": -55
           },
           "ws": {
@@ -1603,7 +1603,7 @@ Ventola Studio Shelly 1 mini gen3
         "WiFi": {
           "sta_ip": "192.168.1.14",
           "status": "got ip",
-          "ssid": "TIM-37999422",
+          "ssid": "rete-di-casa",
           "rssi": -55
         },
         "BLE": {},
@@ -1796,8 +1796,8 @@ Ventola Studio Shelly 1 mini gen3
           },
           "location": {
             "tz": "Europe/Rome",
-            "lat": 38.1302,
-            "lon": 13.329
+            "lat": 0.0,
+            "lon": 0.0
           },
           "debug": {
             "level": 2,
@@ -1832,7 +1832,7 @@ Ventola Studio Shelly 1 mini gen3
             }
           },
           "sta": {
-            "ssid": "TIM-37999422",
+            "ssid": "rete-di-casa",
             "is_open": false,
             "enable": true,
             "ipv4mode": "dhcp",
@@ -1888,8 +1888,8 @@ Ventola Studio Shelly 1 mini gen3
         },
         "location": {
           "tz": "Europe/Rome",
-          "lat": 38.1302,
-          "lon": 13.329
+          "lat": 0.0,
+          "lon": 0.0
         },
         "debug": {
           "level": 2,
@@ -1928,7 +1928,7 @@ Ventola Studio Shelly 1 mini gen3
           }
         },
         "sta": {
-          "ssid": "TIM-37999422",
+          "ssid": "rete-di-casa",
           "is_open": false,
           "enable": true,
           "ipv4mode": "dhcp",
@@ -2071,7 +2071,7 @@ Ventola Studio Shelly 1 mini gen3
         "wifi": {
           "sta_ip": "192.168.1.35",
           "status": "got ip",
-          "ssid": "TIM-37999422",
+          "ssid": "rete-di-casa",
           "rssi": -41
         },
         "ws": {
@@ -2157,7 +2157,7 @@ Ventola Studio Shelly 1 mini gen3
       "WiFi": {
         "sta_ip": "192.168.1.35",
         "status": "got ip",
-        "ssid": "TIM-37999422",
+        "ssid": "rete-di-casa",
         "rssi": -41
       },
       "BLE": {},

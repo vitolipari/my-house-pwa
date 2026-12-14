@@ -359,22 +359,6 @@ export const routes: Routes = [
 
 
 
-    // ------------------------------------------------------------------------
-    {
-        path: 'admin',
-        canActivate: [routeAccessGuard],
-        data: {
-            accessControl: {
-                rolesAny: ['ADMIN'],
-                requireEnabled: true,
-                requireConfirmedEmail: true,
-                allowOffline: false
-            }
-        },
-        loadComponent: () =>
-            import('./pages/admin/admin.page').then(m => m.AdminPage)
-    },
-
     {
         path: 'profile',
         canActivate: [routeAccessGuard],

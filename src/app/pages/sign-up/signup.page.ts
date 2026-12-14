@@ -111,15 +111,6 @@ export class SignUpPage {
             // return;
         }
 
-        /*
-        {
-            "fullName": "Vito Lipari",
-            "mobilenumber": "3281368113",
-            "email": "vito@mail.com",
-            "password": "poipoipoi",
-            "confirmPassword": "poipoipoi"
-        }
-         */
         value.profilePicture = this.previewUrl;
 
         if (this.form.invalid) {

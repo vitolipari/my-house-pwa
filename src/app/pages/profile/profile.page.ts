@@ -164,15 +164,6 @@ export class ProfilePage {
             // return;
         }
 
-        /*
-        {
-            "fullName": "Vito Lipari",
-            "mobilenumber": "3281368113",
-            "email": "vito@mail.com",
-            "password": "poipoipoi",
-            "confirmPassword": "poipoipoi"
-        }
-         */
         value.profilePicture = this.previewUrl;
         value.id = this.user()?.id;
         value.isInChangePassword = this.isInChangePassword;
